@@ -3,8 +3,6 @@ import registerListeners from "./helpers/ipc/listeners-register";
 import { initializeAutoUpdater } from "./helpers/updater/auto-updater";
 import { initializeDebugMode, isDebugEnabled, debugLog, createDebugConsole } from "./helpers/debug-mode";
 import { APP_NAME, APP_ID, MAIN_WINDOW } from "./config/app.config";
-// "electron-squirrel-startup" seems broken when packaging with vite
-//import started from "electron-squirrel-startup";
 import path from "path";
 
 const inDevelopment = process.env.NODE_ENV === "development";
