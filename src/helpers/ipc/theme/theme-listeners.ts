@@ -11,7 +11,7 @@ import {
 
 export function addThemeEventListeners() {
   ipcMain.handle(THEME_MODE_CURRENT_CHANNEL, () => {
-    debugLog.ipc(`IPC: THEME_CURRENT called - Current theme: ${nativeTheme.themeSource}`);
+    debugLog.ipc(`THEME_CURRENT called - Current theme: ${nativeTheme.themeSource}`);
     return nativeTheme.themeSource;
   });
 
@@ -23,25 +23,25 @@ export function addThemeEventListeners() {
       nativeTheme.themeSource = "dark";
     }
     const newTheme = nativeTheme.shouldUseDarkColors ? "dark" : "light";
-    debugLog.ipc(`IPC: THEME_TOGGLE called - Changed from ${oldTheme} to ${newTheme}`);
+    debugLog.ipc(`THEME_TOGGLE called - Changed from ${oldTheme} to ${newTheme}`);
     return nativeTheme.shouldUseDarkColors;
   });
 
   ipcMain.handle(THEME_MODE_DARK_CHANNEL, () => {
-    debugLog.ipc("IPC: THEME_DARK called - Switching to dark mode");
+    debugLog.ipc("THEME_DARK called - Switching to dark mode");
     nativeTheme.themeSource = "dark";
   });
 
   ipcMain.handle(THEME_MODE_LIGHT_CHANNEL, () => {
-    debugLog.ipc("IPC: THEME_LIGHT called - Switching to light mode");
+    debugLog.ipc("THEME_LIGHT called - Switching to light mode");
     nativeTheme.themeSource = "light";
   });
 
   ipcMain.handle(THEME_MODE_SYSTEM_CHANNEL, () => {
-    debugLog.ipc("IPC: THEME_SYSTEM called - Switching to system theme");
+    debugLog.ipc("THEME_SYSTEM called - Switching to system theme");
     nativeTheme.themeSource = "system";
     const isDark = nativeTheme.shouldUseDarkColors;
-    debugLog.ipc(`IPC: THEME_SYSTEM - System is using ${isDark ? "dark" : "light"} mode`);
+    debugLog.ipc(`THEME_SYSTEM - System is using ${isDark ? "dark" : "light"} mode`);
     return isDark;
   });
 }
