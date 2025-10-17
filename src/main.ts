@@ -1,4 +1,5 @@
 import { app, BrowserWindow } from "electron";
+import windowStateKeeper from "electron-window-state";
 import registerListeners from "./helpers/ipc/listeners-register";
 import { initializeAutoUpdater } from "./helpers/updater/auto-updater";
 import { initializeDebugMode, debugLog, createDebugConsole } from "./helpers/debug-mode";
@@ -21,10 +22,20 @@ if (process.platform === "win32") {
 function createWindow() {
   debugLog.info("Creating main window...");
 
+  // Load window state (position, size, maximized state)
+  const windowState = windowStateKeeper({
+    defaultWidth: MAIN_WINDOW.width,
+    defaultHeight: MAIN_WINDOW.height,
+  });
+
+  debugLog.info(`Window state: ${windowState.width}x${windowState.height} at (${windowState.x}, ${windowState.y})${windowState.isMaximized ? ' [maximized]' : ''}`);
+
   const preload = path.join(__dirname, "preload.js");
   const mainWindow = new BrowserWindow({
-    width: MAIN_WINDOW.width,
-    height: MAIN_WINDOW.height,
+    x: windowState.x,
+    y: windowState.y,
+    width: windowState.width,
+    height: windowState.height,
     title: MAIN_WINDOW.title,
     webPreferences: {
       devTools: inDevelopment || debugMode,
@@ -38,6 +49,10 @@ function createWindow() {
     trafficLightPosition:
       process.platform === "darwin" ? { x: 5, y: 5 } : undefined,
   });
+
+  // Register window state management
+  windowState.manage(mainWindow);
+
   registerListeners(mainWindow);
 
   // In development: load from vite dev server

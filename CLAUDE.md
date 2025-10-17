@@ -13,10 +13,12 @@ This is the **Electron Starter Template** - a production-ready template for buil
 - i18next internationalization (Polish/English template)
 - TanStack Router with file-based routing
 - Dark/light/system theme support
+- Window state persistence (size, position, maximized state)
 - Custom debug mode with separate console window
 - Auto-updater via electron-builder + GitHub Releases
 - Vitest + Playwright testing setup
 - Well-structured IPC communication pattern
+- Type-safe IPC schema
 
 ## Commands
 
@@ -70,6 +72,7 @@ This is the **single source of truth** for all app metadata:
 
 1. **Main Process** (`src/main.ts`)
    - Creates and manages BrowserWindow
+   - Persists window state (size, position, maximized) via electron-window-state
    - Registers IPC listeners via `registerListeners()`
    - Dynamically imports React DevTools in development
    - Initializes auto-updater
@@ -186,6 +189,15 @@ Comprehensive debug mode with separate console window:
 - `debug` - Debug information
 - `route` - Navigation events
 - `ipc` - IPC communication
+- `updater` - Auto-updater events
+
+**Debug Console Features:**
+- Log level filters (show/hide by type)
+- Real-time search with highlighting
+- Auto-scroll toggle with automatic detection
+- Memory usage monitor (heap used/total)
+- Export logs to file
+- Log rotation (max 10,000 entries)
 
 ### UI Components
 
