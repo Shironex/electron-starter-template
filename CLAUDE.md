@@ -12,13 +12,17 @@ This is the **Electron Starter Template** - a production-ready template for buil
 - shadcn-ui components with Tailwind CSS 4
 - i18next internationalization (Polish/English template)
 - TanStack Router with file-based routing
-- Dark/light/system theme support
+- Dark/light/system theme support (with flash prevention)
 - Window state persistence (size, position, maximized state)
 - Custom debug mode with separate console window
 - Auto-updater via electron-builder + GitHub Releases
 - Vitest + Playwright testing setup
 - Well-structured IPC communication pattern
-- Type-safe IPC schema
+- Type-safe IPC schema with timeout/cancellation support
+- Content Security Policy (CSP) for enhanced security
+- Environment variable validation
+- Toast/notification system (Sonner)
+- Offline detection & handling
 
 ## Commands
 
@@ -131,6 +135,7 @@ Uses hidden native title bar with custom window controls:
 - oklch color space (Tailwind CSS 4)
 - Smooth transitions
 - `syncThemeWithLocal()` helper
+- **Flash prevention**: Inline script applies theme before React loads to prevent dark mode flash
 
 ### Internationalization
 
@@ -219,6 +224,73 @@ Vite + vite-plugin-electron:
 - **Vitest**: Unit tests with jsdom (`src/tests/unit/`)
 - **Playwright**: E2E tests (`src/tests/e2e/`)
 - **Coverage**: V8 provider
+
+### Security Features
+
+**Content Security Policy (CSP)**
+- Location: `src/helpers/security/csp.ts`
+- Applied programmatically via Electron session headers
+- Configured for Vite dev server and production
+- Prevents XSS attacks and unauthorized resource loading
+- Navigation prevention to external URLs
+
+**Environment Variable Validation**
+- Location: `src/helpers/env-validation.ts`
+- Validates `VITE_DEV_SERVER_URL` and `NODE_ENV` at startup
+- Provides helpful error messages for misconfigurations
+- Helper functions: `isDevelopment()`, `isProduction()`, `getDevServerUrl()`
+- Early validation prevents runtime errors
+
+### IPC Enhancements
+
+**Type-Safe IPC with Advanced Features** (`src/helpers/ipc/ipc-schema.ts`)
+
+1. **Basic Type-Safe IPC**:
+   - `typedInvoke<T>(channel, ...args)` - Type-safe invoke
+   - `typedSend<T>(channel, ...args)` - Type-safe send
+
+2. **Timeout Support**:
+   ```typescript
+   const theme = await typedInvokeWithTimeout("theme:current", {
+     timeout: 5000
+   });
+   ```
+   - Prevents hanging requests
+   - Configurable timeout (default 10 seconds)
+   - Throws error when timeout is reached
+
+3. **Cancellable Requests**:
+   ```typescript
+   const request = cancellableInvoke("theme:current");
+   request.promise.then(theme => console.log(theme));
+   request.cancel(); // Cancel if needed
+   ```
+   - Cancel in-flight IPC requests
+   - Useful for component unmounting or user cancellation
+
+### Toast/Notification System
+
+**Sonner Integration** (`src/components/ui/sonner.tsx`)
+- Modern toast notifications with Sonner library
+- Automatic theme support (follows app theme)
+- Integrated in `App.tsx`
+- Usage:
+  ```typescript
+  import { toast } from "sonner";
+
+  toast.success("Operation successful");
+  toast.error("Something went wrong");
+  toast.info("Information message");
+  ```
+
+### Offline Detection
+
+**Network Status Monitoring**
+- Hook: `useOnlineStatus()` (`src/hooks/use-online-status.ts`)
+- Component: `OfflineIndicator` (`src/components/OfflineIndicator.tsx`)
+- Automatic toast notifications when going offline/online
+- Real-time status updates
+- Integrated debug logging for network events
 
 ## Customizing the Template
 

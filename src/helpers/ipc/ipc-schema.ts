@@ -84,3 +84,90 @@ export function typedSend<T extends IPCChannel>(
     window.electronAPI.send(channel, ...args);
   }
 }
+
+/**
+ * Type-safe IPC invoke with timeout (for renderer)
+ *
+ * Usage:
+ * ```ts
+ * const theme = await typedInvokeWithTimeout("theme:current", { timeout: 5000 });
+ * ```
+ *
+ * @throws {Error} When timeout is reached
+ */
+export function typedInvokeWithTimeout<T extends IPCChannel>(
+  channel: T,
+  options: {
+    timeout?: number; // Timeout in milliseconds (default: 10000)
+    args?: IPCRequest<T> extends void ? never : IPCRequest<T>;
+  } = {}
+): Promise<IPCResponse<T>> {
+  const { timeout = 10000, args } = options;
+
+  const invokePromise = typedInvoke(
+    channel,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ...(args !== undefined ? [args as any] : [])
+  );
+
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    setTimeout(() => {
+      reject(new Error(`IPC timeout: ${channel} took longer than ${timeout}ms`));
+    }, timeout);
+  });
+
+  return Promise.race([invokePromise, timeoutPromise]);
+}
+
+/**
+ * Cancellable IPC request
+ *
+ * Usage:
+ * ```ts
+ * const request = cancellableInvoke("theme:current");
+ * request.promise.then(theme => console.log(theme));
+ *
+ * // Cancel if needed
+ * request.cancel();
+ * ```
+ */
+export function cancellableInvoke<T extends IPCChannel>(
+  channel: T,
+  ...args: IPCRequest<T> extends void ? [] : [IPCRequest<T>]
+): {
+  promise: Promise<IPCResponse<T>>;
+  cancel: () => void;
+} {
+  let cancelled = false;
+  let rejectFn: ((reason: Error) => void) | null = null;
+
+  const promise = new Promise<IPCResponse<T>>((resolve, reject) => {
+    rejectFn = reject;
+
+    if (cancelled) {
+      reject(new Error(`IPC request cancelled: ${channel}`));
+      return;
+    }
+
+    typedInvoke(channel, ...args)
+      .then((result) => {
+        if (!cancelled) {
+          resolve(result);
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          reject(error);
+        }
+      });
+  });
+
+  const cancel = () => {
+    cancelled = true;
+    if (rejectFn) {
+      rejectFn(new Error(`IPC request cancelled: ${channel}`));
+    }
+  };
+
+  return { promise, cancel };
+}

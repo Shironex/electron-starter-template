@@ -3,10 +3,15 @@ import windowStateKeeper from "electron-window-state";
 import registerListeners from "./helpers/ipc/listeners-register";
 import { initializeAutoUpdater } from "./helpers/updater/auto-updater";
 import { initializeDebugMode, debugLog, createDebugConsole } from "./helpers/debug-mode";
+import { applyContentSecurityPolicy, preventExternalNavigation } from "./helpers/security/csp";
+import { validateEnvironment, getDevServerUrl, isDevelopment } from "./helpers/env-validation";
 import { APP_NAME, APP_ID, MAIN_WINDOW } from "./config/app.config";
 import path from "path";
 
-const inDevelopment = process.env.NODE_ENV === "development";
+// Validate environment variables early
+validateEnvironment();
+
+const inDevelopment = isDevelopment();
 
 // Initialize debug mode early
 const debugMode = initializeDebugMode();
@@ -55,11 +60,31 @@ function createWindow() {
 
   registerListeners(mainWindow);
 
+  // Prevent navigation to external URLs (additional layer of protection)
+  mainWindow.webContents.on('will-navigate', (event, navigationUrl) => {
+    const url = new URL(navigationUrl);
+
+    // Allow localhost for development
+    if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
+      return;
+    }
+
+    // Allow file:// protocol for local resources
+    if (url.protocol === 'file:') {
+      return;
+    }
+
+    // Block all other navigation
+    event.preventDefault();
+    debugLog.warn(`Prevented navigation to: ${navigationUrl}`);
+  });
+
   // In development: load from vite dev server
   // In production: load from dist folder
-  if (process.env.VITE_DEV_SERVER_URL) {
-    debugLog.info(`Loading from dev server: ${process.env.VITE_DEV_SERVER_URL}`);
-    mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL);
+  const devServerUrl = getDevServerUrl();
+  if (devServerUrl) {
+    debugLog.info(`Loading from dev server: ${devServerUrl}`);
+    mainWindow.loadURL(devServerUrl);
   } else {
     const indexPath = path.join(__dirname, "../dist/index.html");
     debugLog.info(`Loading from file: ${indexPath}`);
@@ -95,6 +120,13 @@ async function installExtensions() {
 
 app
   .whenReady()
+  .then(() => {
+    // Apply Content Security Policy after app is ready
+    applyContentSecurityPolicy(inDevelopment);
+
+    // Prevent navigation to external URLs
+    preventExternalNavigation();
+  })
   .then(createWindow)
   .then(installExtensions)
   .then(() => {

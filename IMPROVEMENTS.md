@@ -67,12 +67,17 @@
 
 ---
 
-### 6. **Missing Environment Variable Validation**
-**Location**: `src/main.ts`
+### 6. ✅ **Missing Environment Variable Validation** [COMPLETED]
+**Location**: `src/helpers/env-validation.ts`
 
-No validation for `process.env.VITE_DEV_SERVER_URL` usage in main.ts
+**Fix Applied**:
+- Created comprehensive environment validation module
+- Validates `VITE_DEV_SERVER_URL` and `NODE_ENV` at startup
+- Added helper functions: `isDevelopment()`, `isProduction()`, `getDevServerUrl()`
+- Provides helpful error messages for misconfigurations
+- Early validation prevents runtime errors
 
-**Priority**: 🟡 MEDIUM
+**Priority**: 🟡 MEDIUM ✅
 
 ---
 
@@ -246,13 +251,18 @@ Components don't show loading states during async operations (theme change, lang
 
 ---
 
-### 20. **Missing Toast/Notification System**
+### 20. ✅ **Missing Toast/Notification System** [COMPLETED]
 
-No user feedback for actions. Consider adding:
-- shadcn/ui toast component
-- Or electron notifications for important events
+**Fix Applied**:
+- Installed Sonner library (modern toast replacement for shadcn-ui)
+- Created `src/components/ui/sonner.tsx` with theme integration
+- Created `useTheme()` hook for theme detection
+- Integrated Toaster in `App.tsx`
+- Provides success, error, info, warning toasts
+- Automatic theme support (follows app theme)
+- Used by OfflineIndicator for network status notifications
 
-**Priority**: 🟡 MEDIUM
+**Priority**: 🟡 MEDIUM ✅
 
 ---
 
@@ -266,18 +276,16 @@ No user feedback for actions. Consider adding:
 
 ---
 
-### 22. **Dark Mode Flash**
+### 22. ✅ **Dark Mode Flash** [COMPLETED]
 
-Potential flash of wrong theme on startup - add theme to HTML before React loads:
+**Fix Applied**:
+- Added inline script to `index.html` that applies theme before React loads
+- Checks localStorage for saved theme preference
+- Handles dark/light/system themes correctly
+- Reads system preference via `matchMedia` for system theme
+- Completely eliminates theme flash on startup
 
-```html
-<script>
-  const theme = localStorage.getItem('theme');
-  if (theme) document.documentElement.className = theme;
-</script>
-```
-
-**Priority**: 🟡 MEDIUM
+**Priority**: 🟡 MEDIUM ✅
 
 ---
 
@@ -438,11 +446,18 @@ Consider privacy-friendly analytics:
 
 ## 🔒 Additional Security Hardening
 
-### 39. **Content Security Policy**
+### 39. ✅ **Content Security Policy** [COMPLETED]
 
-Add CSP headers to renderer process.
+**Fix Applied**:
+- Created `src/helpers/security/csp.ts` with comprehensive CSP configuration
+- Applied CSP headers programmatically via Electron session
+- Configured for both development (Vite HMR) and production
+- Allows inline scripts/styles needed for Tailwind and Vite
+- Added navigation prevention to block external URLs
+- Additional `will-navigate` event handler on main window
+- Removed conflicting CSP meta tag from index.html
 
-**Priority**: 🟡 MEDIUM
+**Priority**: 🟡 MEDIUM ✅
 
 ---
 
@@ -468,6 +483,37 @@ Add zod validation for IPC payloads to prevent injection.
 
 ---
 
+## 🚀 New Feature Additions (2025-10-17)
+
+### 42. ✅ **IPC Request Timeout/Cancellation** [COMPLETED]
+
+**Implementation**:
+- Added `typedInvokeWithTimeout<T>(channel, options)` to `ipc-schema.ts`
+- Configurable timeout (default 10 seconds)
+- Throws error when timeout is reached
+- Added `cancellableInvoke<T>(channel, ...args)` for cancellable requests
+- Returns `{ promise, cancel }` object for request cancellation
+- Prevents hanging requests and enables user cancellation
+
+**Priority**: 🟢 NEW FEATURE ✅
+
+---
+
+### 43. ✅ **Offline Detection & Handling** [COMPLETED]
+
+**Implementation**:
+- Created `useOnlineStatus()` hook (`src/hooks/use-online-status.ts`)
+- Created `OfflineIndicator` component (`src/components/OfflineIndicator.tsx`)
+- Listens to browser online/offline events
+- Automatic toast notifications when going offline/online
+- Persistent offline toast until connection restored
+- Integrated debug logging for network status changes
+- Added to `App.tsx` for global offline detection
+
+**Priority**: 🟢 NEW FEATURE ✅
+
+---
+
 ## 📋 Summary of Priority Fixes
 
 ### 🔴 High Priority (Fix Immediately) - ALL COMPLETED ✅
@@ -477,15 +523,18 @@ Add zod validation for IPC payloads to prevent injection.
 4. ✅ Clean up tsconfig.json
 5. ✅ Add error boundaries
 
-### 🟡 Medium Priority (Next Sprint) - 3/7 COMPLETED
+### 🟡 Medium Priority (Next Sprint) - 8/11 COMPLETED
 6. ✅ Enhance debug console (9 features completed)
 7. Add state management
 8. Improve test coverage
 9. ✅ Add type-safe IPC
 10. ✅ Add window state persistence
-11. Implement CSP
+11. ✅ Implement CSP
 12. Add loading states
-13. Add toast/notification system
+13. ✅ Add toast/notification system
+14. ✅ Environment variable validation
+15. ✅ Dark mode flash fix
+16. ✅ IPC timeout/cancellation
 
 ### 🟢 Nice to Have (Future)
 14. System tray
@@ -500,13 +549,16 @@ Add zod validation for IPC payloads to prevent injection.
 
 ## 🎉 Completed Items Summary
 
-### Security & Configuration (6 items)
+### Security & Configuration (9 items)
 - ✅ Fixed `nodeIntegration` security vulnerability
 - ✅ Fixed IPC context imports (theme-context.ts, window-context.ts)
 - ✅ Removed hardcoded auto-updater repository config
 - ✅ Updated E2E tests to match current app
 - ✅ Cleaned up tsconfig.json references
 - ✅ Added React ErrorBoundary component
+- ✅ **Content Security Policy (CSP)** - Comprehensive security headers
+- ✅ **Environment variable validation** - Early startup validation
+- ✅ **Dark mode flash prevention** - Inline script fix
 
 ### Debug Console Enhancements (9 features)
 - ✅ Memory usage tracker (heap used/total)
@@ -519,11 +571,51 @@ Add zod validation for IPC payloads to prevent injection.
 - ✅ Millisecond-precision timestamps
 - ✅ Updater log category with custom color
 
-### Architecture Improvements (2 items)
+### Architecture Improvements (4 items)
 - ✅ Type-safe IPC schema with compile-time checking
 - ✅ Window state persistence (size, position, maximized)
+- ✅ **IPC timeout support** - Prevent hanging requests
+- ✅ **IPC cancellation** - Cancel in-flight requests
+
+### UX/UI Enhancements (2 items)
+- ✅ **Toast/notification system** - Sonner integration with theme support
+- ✅ **Offline detection** - Network status monitoring with notifications
 
 ### Package Management
 - ✅ Migrated from npm to pnpm
 
-**Total Completed**: 17 items across 4 categories
+**Total Completed**: 24 items across 5 categories
+
+---
+
+## 📊 Latest Session Summary (2025-10-17)
+
+**6 Major Features Added:**
+1. ✅ Content Security Policy (CSP)
+2. ✅ Environment Variable Validation
+3. ✅ Toast/Notification System (Sonner)
+4. ✅ Dark Mode Flash Prevention
+5. ✅ IPC Request Timeout/Cancellation
+6. ✅ Offline Detection & Handling
+
+**Key Improvements:**
+- Enhanced security with CSP and navigation prevention
+- Better error handling with environment validation
+- Improved UX with toast notifications
+- Eliminated dark mode flash on startup
+- More robust IPC with timeout/cancellation
+- Network status monitoring and user feedback
+
+**Files Created/Modified:**
+- `src/helpers/security/csp.ts` (new)
+- `src/helpers/env-validation.ts` (new)
+- `src/components/ui/sonner.tsx` (new)
+- `src/hooks/use-theme.ts` (new)
+- `src/hooks/use-online-status.ts` (new)
+- `src/components/OfflineIndicator.tsx` (new)
+- `src/helpers/ipc/ipc-schema.ts` (enhanced)
+- `src/main.ts` (updated)
+- `index.html` (updated)
+- `App.tsx` (updated)
+- `CLAUDE.md` (documented)
+- `IMPROVEMENTS.md` (updated)

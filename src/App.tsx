@@ -6,6 +6,8 @@ import { updateAppLanguage } from "./helpers/language_helpers";
 import { RouterProvider } from "@tanstack/react-router";
 import { router } from "./utils/routes";
 import ErrorBoundary from "./components/ErrorBoundary";
+import { Toaster } from "@/components/ui/sonner";
+import { OfflineIndicator } from "@/components/OfflineIndicator";
 import "./localization/i18n";
 
 export default function App() {
@@ -16,7 +18,13 @@ export default function App() {
     updateAppLanguage(i18n);
   }, [i18n]);
 
-  return <RouterProvider router={router} />;
+  return (
+    <>
+      <RouterProvider router={router} />
+      <Toaster />
+      <OfflineIndicator />
+    </>
+  );
 }
 
 const root = createRoot(document.getElementById("app")!);

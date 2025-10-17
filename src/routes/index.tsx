@@ -56,20 +56,21 @@ function WelcomePage() {
   ];
 
   return (
-    <div className="container mx-auto p-8 max-w-5xl">
-      <div className="text-center mb-12">
-        <h1 className="text-5xl font-bold mb-4">{t("welcomeTitle")}</h1>
-        <p className="text-xl text-muted-foreground mb-6">{t("welcomeSubtitle")}</p>
-        <Badge variant="outline" className="text-sm">
-          v{import.meta.env.VITE_APP_VERSION || "0.1.0"}
-        </Badge>
-      </div>
+    <div className="h-full overflow-y-auto">
+      <div className="container mx-auto p-8 max-w-5xl pb-16">
+        <div className="text-center mb-12">
+          <h1 className="text-5xl font-bold mb-4">{t("welcomeTitle")}</h1>
+          <p className="text-xl text-muted-foreground mb-6">{t("welcomeSubtitle")}</p>
+          <Badge variant="outline" className="text-sm">
+            v{import.meta.env.VITE_APP_VERSION || "0.1.0"}
+          </Badge>
+        </div>
 
       <Card className="mb-8">
         <CardHeader>
           <CardTitle>{t("welcomeFeatures")}</CardTitle>
           <CardDescription>
-            Everything you need to build a modern Electron application
+            {t("featuresDescription")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -90,35 +91,36 @@ function WelcomePage() {
       <Card>
         <CardHeader>
           <CardTitle>{t("welcomeGetStarted")}</CardTitle>
-          <CardDescription>Quick tips to customize this template</CardDescription>
+          <CardDescription>{t("getStartedDescription")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <h3 className="font-semibold mb-2">1. Update package.json</h3>
+            <h3 className="font-semibold mb-2">{t("step1Title")}</h3>
             <p className="text-sm text-muted-foreground">
-              Change the app name, version, author, and repository information
+              {t("step1Description")}
             </p>
           </div>
           <div>
-            <h3 className="font-semibold mb-2">2. Customize translations</h3>
+            <h3 className="font-semibold mb-2">{t("step2Title")}</h3>
             <p className="text-sm text-muted-foreground">
-              Edit src/localization/i18n.ts to add your own translation keys
+              {t("step2Description")}
             </p>
           </div>
           <div>
-            <h3 className="font-semibold mb-2">3. Add your routes</h3>
+            <h3 className="font-semibold mb-2">{t("step3Title")}</h3>
             <p className="text-sm text-muted-foreground">
-              Create new route files in src/routes/ following TanStack Router conventions
+              {t("step3Description")}
             </p>
           </div>
           <div>
-            <h3 className="font-semibold mb-2">4. Enable debug mode</h3>
+            <h3 className="font-semibold mb-2">{t("step4Title")}</h3>
             <p className="text-sm text-muted-foreground">
-              Run with DEBUG=1 environment variable or --debug flag to open the debug console
+              {t("step4Description")}
             </p>
           </div>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }
