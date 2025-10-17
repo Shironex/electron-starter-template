@@ -50,4 +50,13 @@ export const debugLog = {
       window.debugAPI.ipc(message, ...args);
     }
   },
+
+  /**
+   * Log auto-updater events
+   */
+  updater: (message: string, ...args: unknown[]) => {
+    if (window.debugAPI) {
+      window.debugAPI.updater(message, ...args);
+    }
+  },
 };

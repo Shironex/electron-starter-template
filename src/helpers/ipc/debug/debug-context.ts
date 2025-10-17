@@ -7,7 +7,7 @@ import { DEBUG_CHANNELS } from "./debug-channels";
 export function exposeDebugContext(): void {
   contextBridge.exposeInMainWorld("debugAPI", {
     log: (
-      level: "info" | "success" | "warn" | "error" | "debug" | "route" | "ipc",
+      level: "info" | "success" | "warn" | "error" | "debug" | "route" | "ipc" | "updater",
       message: string,
       ...args: unknown[]
     ) => {
@@ -40,6 +40,10 @@ export function exposeDebugContext(): void {
 
     ipc: (message: string, ...args: unknown[]) => {
       ipcRenderer.send(DEBUG_CHANNELS.LOG, { level: "ipc", message, args });
+    },
+
+    updater: (message: string, ...args: unknown[]) => {
+      ipcRenderer.send(DEBUG_CHANNELS.LOG, { level: "updater", message, args });
     },
   });
 }

@@ -174,4 +174,11 @@ export const debugLog = {
       sendToDebugConsole("ipc", message, args);
     }
   },
+
+  updater: (message: string, ...args: unknown[]) => {
+    if (isDebugMode) {
+      log.info(`🔄 [UPDATER] ${message}`, ...args);
+      sendToDebugConsole("updater", message, args);
+    }
+  },
 };

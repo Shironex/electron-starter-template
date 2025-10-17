@@ -99,24 +99,14 @@
       color: #a371f7;
     }
 
-    .log-entry.file {
-      border-left-color: #79c0ff;
-      color: #79c0ff;
-    }
-
-    .log-entry.ffmpeg {
-      border-left-color: #ff7b72;
-      color: #ff7b72;
-    }
-
-    .log-entry.queue {
-      border-left-color: #ffa657;
-      color: #ffa657;
-    }
-
     .log-entry.ipc {
       border-left-color: #56d364;
       color: #56d364;
+    }
+
+    .log-entry.updater {
+      border-left-color: #f7b731;
+      color: #f7b731;
     }
 
     .timestamp {
@@ -172,7 +162,7 @@
 </head>
 <body>
   <div id="header">
-    <h1>🐛 AG-SubEditor Debug Console</h1>
+    <h1>🐛 Electron App Debug Console</h1>
     <div id="controls">
       <button id="clearBtn">Clear</button>
       <button id="exportBtn">Export Logs</button>
@@ -259,10 +249,8 @@
         error: '❌ ERROR',
         debug: '🔍 DEBUG',
         route: '🧭 ROUTE',
-        file: '📁 FILE',
-        ffmpeg: '🔥 FFMPEG',
-        queue: '📋 QUEUE',
-        ipc: '📡 IPC'
+        ipc: '📡 IPC',
+        updater: '🔄 UPDATER'
       };
       return displays[level] || level.toUpperCase();
     }

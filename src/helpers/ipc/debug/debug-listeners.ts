@@ -12,7 +12,7 @@ export function registerDebugListeners(_mainWindow: BrowserWindow): void {
     (
       _event,
       data: {
-        level: "info" | "success" | "warn" | "error" | "debug" | "route" | "ipc";
+        level: "info" | "success" | "warn" | "error" | "debug" | "route" | "ipc" | "updater";
         message: string;
         args: unknown[];
       }
@@ -41,6 +41,9 @@ export function registerDebugListeners(_mainWindow: BrowserWindow): void {
           break;
         case "ipc":
           debugLog.ipc(message, ...args);
+          break;
+        case "updater":
+          debugLog.updater(message, ...args);
           break;
       }
     }

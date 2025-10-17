@@ -21,7 +21,7 @@ interface ElectronWindow {
 
 interface DebugAPI {
   log: (
-    level: "info" | "success" | "warn" | "error" | "debug" | "route" | "ipc",
+    level: "info" | "success" | "warn" | "error" | "debug" | "route" | "ipc" | "updater",
     message: string,
     ...args: unknown[]
   ) => void;
@@ -32,6 +32,7 @@ interface DebugAPI {
   debug: (message: string, ...args: unknown[]) => void;
   route: (message: string, ...args: unknown[]) => void;
   ipc: (message: string, ...args: unknown[]) => void;
+  updater: (message: string, ...args: unknown[]) => void;
 }
 
 declare interface Window {
