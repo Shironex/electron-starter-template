@@ -35,17 +35,20 @@ test.beforeAll(async () => {
   });
 });
 
-test("renders the first page", async () => {
+test("renders the welcome page", async () => {
   const page: Page = await electronApp.firstWindow();
   const title = await page.waitForSelector("h1");
   const text = await title.textContent();
-  expect(text).toBe("electron-shadcn");
+  expect(text).toContain("Welcome to Electron Starter Template");
 });
 
-test("renders page name", async () => {
+test("renders features section", async () => {
   const page: Page = await electronApp.firstWindow();
   await page.waitForSelector("h1");
-  const pageName = await page.getByTestId("pageTitle");
-  const text = await pageName.textContent();
-  expect(text).toBe("Home Page");
+
+  // Check for features card
+  const featuresText = await page.textContent("body");
+  expect(featuresText).toContain("React 19 with Compiler");
+  expect(featuresText).toContain("TypeScript");
+  expect(featuresText).toContain("shadcn-ui");
 });

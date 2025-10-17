@@ -1,6 +1,6 @@
 import { BrowserWindow, ipcMain } from "electron";
 import { DEBUG_CHANNELS } from "./debug-channels";
-import { debugLog, sendToDebugConsole } from "../../debug-mode";
+import { debugLog } from "../../debug-mode";
 
 /**
  * Register debug IPC listeners

@@ -15,7 +15,14 @@ function copyDebugConsole() {
     name: "copy-debug-console",
     closeBundle() {
       const src = path.join(__dirname, "src/debug-console.html");
-      const dest = path.join(__dirname, "dist-electron/debug-console.html");
+      const destDir = path.join(__dirname, "dist-electron");
+      const dest = path.join(destDir, "debug-console.html");
+
+      // Ensure directory exists
+      if (!fs.existsSync(destDir)) {
+        fs.mkdirSync(destDir, { recursive: true });
+      }
+
       fs.copyFileSync(src, dest);
     },
   };

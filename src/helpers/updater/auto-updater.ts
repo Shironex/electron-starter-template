@@ -7,18 +7,16 @@ import { debugLog } from "../debug-mode";
 log.transports.file.level = "info";
 autoUpdater.logger = log;
 
-// For private repos with public releases, electron-updater can access updates
-// without authentication. The repository stays private, only releases are public.
 autoUpdater.autoDownload = true;
 autoUpdater.autoInstallOnAppQuit = true;
 
-// Explicitly set the GitHub provider configuration
-autoUpdater.setFeedURL({
-  provider: "github",
-  owner: "AnimeGate",
-  repo: "AG-SubEditor",
-  private: false, // Set to false to use public releases
-});
+// Note: Auto-updater configuration is loaded from package.json build.publish section
+// To customize, update package.json with your GitHub repository details:
+// "publish": {
+//   "provider": "github",
+//   "owner": "yourusername",
+//   "repo": "your-repo"
+// }
 
 export function initializeAutoUpdater(isDevelopment: boolean) {
   if (isDevelopment) {
@@ -27,8 +25,8 @@ export function initializeAutoUpdater(isDevelopment: boolean) {
     return;
   }
 
-  log.info("Initializing electron-updater for private repository");
-  debugLog.info("Auto-updater: Initializing for GitHub repository (AnimeGate/AG-SubEditor)");
+  log.info("Initializing electron-updater");
+  debugLog.info("Auto-updater: Initializing for GitHub repository (configured in package.json)");
   debugLog.info("Auto-updater: Auto-download enabled, auto-install on quit enabled");
 
   // Check for updates on app start (wait 3 seconds after launch)

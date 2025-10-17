@@ -1,7 +1,7 @@
 import { app, BrowserWindow } from "electron";
 import registerListeners from "./helpers/ipc/listeners-register";
 import { initializeAutoUpdater } from "./helpers/updater/auto-updater";
-import { initializeDebugMode, isDebugEnabled, debugLog, createDebugConsole } from "./helpers/debug-mode";
+import { initializeDebugMode, debugLog, createDebugConsole } from "./helpers/debug-mode";
 import { APP_NAME, APP_ID, MAIN_WINDOW } from "./config/app.config";
 import path from "path";
 
@@ -29,7 +29,7 @@ function createWindow() {
     webPreferences: {
       devTools: inDevelopment || debugMode,
       contextIsolation: true,
-      nodeIntegration: true,
+      nodeIntegration: false,
       nodeIntegrationInSubFrames: false,
 
       preload: preload,

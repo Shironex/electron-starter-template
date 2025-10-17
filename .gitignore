@@ -50,6 +50,9 @@ typings/
 .pnpm-store/
 .pnpm-debug.log
 
+# npm lock file (not used with pnpm)
+package-lock.json
+
 # Optional eslint cache
 .eslintcache
 
