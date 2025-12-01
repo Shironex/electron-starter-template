@@ -805,6 +805,237 @@ ipcRenderer.on("debug:log", (_event, data: DebugLogData) => {
 
 **IMPORTANT:** This file is ~1500 lines. **Copy the entire `src/debug-console.html` file directly from this template repository.**
 
+However, here are the **CRITICAL SECTIONS** that must be included:
+
+### 10.1 Tab Navigation HTML (Required)
+
+Add this after the header, before any content panels:
+
+```html
+<!-- Tabs -->
+<div id="tabs">
+  <button class="tab-btn active" data-tab="console">
+    <span class="tab-icon">📋</span>Console
+  </button>
+  <button class="tab-btn" data-tab="performance">
+    <span class="tab-icon">⚡</span>Performance
+  </button>
+  <button class="tab-btn" data-tab="state">
+    <span class="tab-icon">📊</span>State
+  </button>
+  <button class="tab-btn" data-tab="network">
+    <span class="tab-icon">🌐</span>Network
+  </button>
+  <button class="tab-btn" data-tab="timeline">
+    <span class="tab-icon">📈</span>Timeline
+  </button>
+</div>
+```
+
+### 10.2 Tab CSS (Required)
+
+```css
+/* Tabs */
+#tabs {
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+  display: flex;
+  gap: 0;
+  padding: 0 8px;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #8b949e;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.tab-btn:hover {
+  color: #c9d1d9;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tab-btn.active {
+  color: #58a6ff;
+  border-bottom-color: #58a6ff;
+}
+
+/* Tab Content Panels */
+.tab-panel {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tab-panel.active {
+  display: flex;
+}
+```
+
+### 10.3 Tab Panels Structure (Required)
+
+Each tab needs a panel with `id="panel-{tabname}"`:
+
+```html
+<!-- Console Tab -->
+<div id="panel-console" class="tab-panel active">
+  <!-- Console toolbar with filters -->
+  <div id="console-toolbar">...</div>
+  <!-- Console log output -->
+  <div id="console">...</div>
+  <!-- REPL input -->
+  <div id="repl-container">...</div>
+</div>
+
+<!-- Performance Tab -->
+<div id="panel-performance" class="tab-panel">
+  <div id="perf-content">
+    <!-- Memory metrics cards -->
+    <!-- IPC statistics table -->
+  </div>
+</div>
+
+<!-- State Tab -->
+<div id="panel-state" class="tab-panel">
+  <div id="state-content">
+    <!-- localStorage section -->
+    <!-- App config section -->
+    <!-- Window state section -->
+  </div>
+</div>
+
+<!-- Network Tab -->
+<div id="panel-network" class="tab-panel">
+  <div id="network-content">
+    <div id="network-toolbar">...</div>
+    <div id="network-list">...</div>
+  </div>
+</div>
+
+<!-- Timeline Tab -->
+<div id="panel-timeline" class="tab-panel">
+  <div id="timeline-content">
+    <div id="timeline-toolbar">...</div>
+    <div id="timeline-view">...</div>
+  </div>
+</div>
+```
+
+### 10.4 Tab Switching JavaScript (Required)
+
+```javascript
+// Tab Navigation
+document.getElementById('tabs').addEventListener('click', (e) => {
+  if (e.target.classList.contains('tab-btn')) {
+    // Remove active from all tabs and panels
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+
+    // Activate clicked tab and corresponding panel
+    e.target.classList.add('active');
+    const tabId = e.target.dataset.tab;
+    document.getElementById(`panel-${tabId}`).classList.add('active');
+  }
+});
+```
+
+### 10.5 Performance Tab Content
+
+```html
+<div class="perf-section">
+  <h3>⚡ System Metrics</h3>
+  <div class="perf-grid">
+    <div class="perf-card">
+      <div class="perf-card-label">Heap Used</div>
+      <div class="perf-card-value" id="perf-heap-used">0<span class="perf-card-unit">MB</span></div>
+    </div>
+    <div class="perf-card">
+      <div class="perf-card-label">Heap Total</div>
+      <div class="perf-card-value" id="perf-heap-total">0<span class="perf-card-unit">MB</span></div>
+    </div>
+    <div class="perf-card">
+      <div class="perf-card-label">Uptime</div>
+      <div class="perf-card-value" id="perf-uptime">0<span class="perf-card-unit">s</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="perf-section">
+  <h3>📡 IPC Statistics</h3>
+  <table class="ipc-table">
+    <thead>
+      <tr><th>Channel</th><th>Calls</th><th>Avg Time</th><th>Last Call</th></tr>
+    </thead>
+    <tbody id="ipc-stats-body"></tbody>
+  </table>
+</div>
+```
+
+### 10.6 State Tab Content
+
+```html
+<div class="state-section">
+  <div class="state-section-header" data-section="localStorage">
+    <h3>💾 localStorage</h3>
+  </div>
+  <div class="state-section-content" id="state-localstorage"></div>
+</div>
+
+<div class="state-section">
+  <div class="state-section-header" data-section="appConfig">
+    <h3>⚙️ App Configuration</h3>
+  </div>
+  <div class="state-section-content" id="state-appconfig"></div>
+</div>
+
+<div class="state-section">
+  <div class="state-section-header" data-section="windowState">
+    <h3>🖼️ Window State</h3>
+  </div>
+  <div class="state-section-content" id="state-window"></div>
+</div>
+```
+
+### 10.7 Network Tab Content
+
+```html
+<div id="network-toolbar">
+  <button id="network-clear">🗑️ Clear</button>
+  <span id="network-count">0 requests</span>
+</div>
+<div id="network-list">
+  <div class="empty-state">
+    <div class="empty-state-icon">🌐</div>
+    <div class="empty-state-text">No network requests captured</div>
+  </div>
+</div>
+```
+
+### 10.8 Timeline Tab Content
+
+```html
+<div id="timeline-toolbar">
+  <button id="timeline-clear">🗑️ Clear</button>
+  <span>Events timeline</span>
+</div>
+<div id="timeline-view">
+  <div class="empty-state">
+    <div class="empty-state-icon">📈</div>
+    <div class="empty-state-text">No timeline events recorded</div>
+  </div>
+</div>
+```
+
+---
+
 The file contains:
 
 - Complete CSS styling (GitHub dark theme)
@@ -818,7 +1049,7 @@ The file contains:
 - Stats bar
 
 **Key features to verify after copying:**
-- Tab switching works
+- **Tab switching works** (5 tabs visible at top)
 - Log levels filter correctly (12 checkboxes)
 - Window filter buttons appear dynamically
 - REPL commands work (`help`, `clear`, `export`, `stats`, `filter:X`)
