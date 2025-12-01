@@ -41,7 +41,7 @@ A modern, production-ready Electron application template with React 19, TypeScri
 - **V8 Coverage** - Detailed code coverage reports
 
 ### Production Features
-- **Auto-Update** - Seamless updates via GitHub Releases
+- **Auto-Update with Custom UI** - Beautiful update dialog with release notes, download progress, and changelog history
 - **Code Signing Ready** - Configured for Windows/macOS signing
 - **NSIS Installer** - Professional Windows installer
 - **IPC Architecture** - Well-structured inter-process communication
@@ -120,7 +120,9 @@ electron-starter-template/
 │   │   ├── Navbar.tsx               # Navigation
 │   │   ├── SettingsModal.tsx        # Settings UI
 │   │   ├── ToggleTheme.tsx          # Theme switcher
-│   │   └── LangToggle.tsx           # Language switcher
+│   │   ├── LangToggle.tsx           # Language switcher
+│   │   ├── UpdateDialog.tsx         # Auto-update notification UI
+│   │   └── ChangelogHistoryDialog.tsx # GitHub releases viewer
 │   │
 │   ├── config/                      # Configuration
 │   │   └── app.config.ts            # Centralized app metadata
@@ -130,11 +132,12 @@ electron-starter-template/
 │   │   │   ├── theme/               # Theme IPC
 │   │   │   ├── window/              # Window controls IPC
 │   │   │   ├── debug/               # Debug logging IPC
+│   │   │   ├── updater/             # Auto-updater IPC
 │   │   │   ├── context-exposer.ts   # Context aggregator
 │   │   │   └── listeners-register.ts # Listener aggregator
 │   │   │
-│   │   ├── updater/                 # Auto-updater
-│   │   │   └── auto-updater.ts
+│   │   ├── updater/                 # Auto-updater core
+│   │   │   └── auto-updater.ts      # electron-updater setup
 │   │   │
 │   │   ├── debug-mode.ts            # Debug system (main)
 │   │   ├── debug-logger.ts          # Debug logger (renderer)
@@ -177,6 +180,9 @@ electron-starter-template/
 ├── eslint.config.mjs                # ESLint configuration
 ├── components.json                  # shadcn-ui configuration
 ├── package.json                     # Project metadata
+│
+├── docs/                            # Documentation
+│   └── CHANGELOG.md                 # Example release notes format
 │
 ├── README.md                        # This file
 └── TEMPLATE_SETUP.md                # Customization guide
@@ -225,6 +231,72 @@ your-app.exe --debug
 - Colored, categorized logs
 - Auto-open DevTools
 - Persistent debug logs
+
+## 🔄 Auto-Update System
+
+This template includes a sophisticated auto-update system with a custom UI that shows release notes, download progress, and a changelog history viewer.
+
+### Features
+
+- **Custom Update Dialog** - Beautiful UI with release notes in Markdown
+- **User-Controlled Downloads** - User decides when to download (not automatic)
+- **Download Progress** - Real-time progress bar with speed and ETA
+- **Changelog History** - Button in navbar to browse all GitHub releases
+- **Multi-format Support** - Renders both Markdown and HTML release notes
+
+### Configuration
+
+Update `src/config/app.config.ts` with your GitHub repository:
+
+```typescript
+export const GITHUB_CONFIG = {
+  owner: "yourusername",
+  repo: "your-repo",
+};
+```
+
+Also update `package.json` build.publish section:
+
+```json
+"publish": {
+  "provider": "github",
+  "owner": "yourusername",
+  "repo": "your-repo"
+}
+```
+
+### Testing the Update UI
+
+In development mode, you can simulate the update flow using DevTools console:
+
+```javascript
+// Show update available dialog with mock release notes
+window.updaterAPI._testShowUpdate()
+
+// Simulate full download flow (progress bar + completion)
+window.updaterAPI._testSimulateDownload()
+```
+
+This allows you to test and style the update UI without publishing actual releases.
+
+### Update Flow
+
+1. **Check for Updates** - Automatic check 3 seconds after launch, then hourly
+2. **Update Available** - Dialog appears with version info and release notes
+3. **Download** - User clicks "Download", progress bar shows status
+4. **Install** - After download, user can install now or later (installs on quit)
+
+### Writing Release Notes
+
+Create release notes in Markdown format when publishing GitHub releases. The system supports:
+
+- Headers (`#`, `##`, `###`)
+- Lists (bulleted and numbered)
+- Code blocks and inline code
+- Bold, italic, and links
+- All standard Markdown syntax
+
+See [docs/CHANGELOG.md](./docs/CHANGELOG.md) for an example format.
 
 ## 🧪 Testing
 

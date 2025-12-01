@@ -39,11 +39,12 @@ const CSP_POLICY = {
     "data:",
   ],
 
-  // Connect: allow self and localhost (for Vite HMR WebSocket)
+  // Connect: allow self, localhost (for Vite HMR), and GitHub API (for changelog)
   "connect-src": [
     "'self'",
     "ws://localhost:*", // Vite HMR WebSocket
     "http://localhost:*", // Vite dev server
+    "https://api.github.com", // GitHub API for changelog/releases
   ],
 
   // Media: only allow self
@@ -108,6 +109,12 @@ export function preventExternalNavigation(): void {
 
       // Allow localhost for development
       if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+        callback({});
+        return;
+      }
+
+      // Allow GitHub API for changelog/releases
+      if (url.hostname === "api.github.com") {
         callback({});
         return;
       }

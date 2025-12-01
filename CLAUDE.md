@@ -15,7 +15,7 @@ This is the **Electron Starter Template** - a production-ready template for buil
 - Dark/light/system theme support (with flash prevention)
 - Window state persistence (size, position, maximized state)
 - Custom debug mode with separate console window
-- Auto-updater via electron-builder + GitHub Releases
+- Auto-updater with custom UI (release notes, download progress, changelog history)
 - Vitest + Playwright testing setup
 - Well-structured IPC communication pattern
 - Type-safe IPC schema with timeout/cancellation support
@@ -107,16 +107,19 @@ Centralized IPC structure in `src/helpers/ipc/`:
 - `theme/` - Theme management (dark/light/system)
 - `window/` - Window controls (minimize/maximize/close)
 - `debug/` - Debug logging system
+- `updater/` - Auto-updater events and commands
 
 ### Application Structure
 
 **Core Components:**
 - `BaseLayout.tsx` - Main layout with title bar and navbar
-- `Navbar.tsx` - Navigation with active route highlighting
+- `Navbar.tsx` - Navigation with active route highlighting and changelog button
 - `DragWindowRegion.tsx` - Custom draggable title bar
 - `ToggleTheme.tsx` - Theme switcher component
 - `LangToggle.tsx` - Language switcher component
 - `SettingsModal.tsx` - Application settings UI
+- `UpdateDialog.tsx` - Auto-update notification with release notes and download progress
+- `ChangelogHistoryDialog.tsx` - GitHub releases history viewer
 
 **Routes:**
 - `/` - Welcome page showing template features
@@ -153,18 +156,49 @@ TanStack Router with memory-based history:
 
 ### Auto-Update System
 
-electron-updater + NSIS:
-- Configuration: `src/helpers/updater/auto-updater.ts`
+electron-updater + NSIS with custom React UI:
+
+**Architecture:**
+- Core: `src/helpers/updater/auto-updater.ts` - electron-updater setup
+- IPC: `src/helpers/ipc/updater/` - channels, context, listeners
+- UI: `src/components/UpdateDialog.tsx` - update notification
+- History: `src/components/ChangelogHistoryDialog.tsx` - all releases viewer
+
+**Features:**
+- Custom update dialog with Markdown release notes
+- User-controlled downloads (`autoDownload: false`)
+- Real-time download progress bar with speed/ETA
+- Changelog history button in navbar (fetches from GitHub API)
 - Checks 3 seconds after start, then hourly
-- Downloads in background
-- Polish dialog by default
 - Logs to `%APPDATA%\electron-app\logs/main.log`
+
+**Configuration:**
+1. Update `src/config/app.config.ts`:
+   ```typescript
+   export const GITHUB_CONFIG = {
+     owner: "yourusername",
+     repo: "your-repo",
+   };
+   ```
+2. Update `package.json` build.publish section to match
+
+**Testing the Update UI (DevTools console):**
+```javascript
+// Show update available dialog with mock release notes
+window.updaterAPI._testShowUpdate()
+
+// Simulate full download flow (progress bar + completion)
+window.updaterAPI._testSimulateDownload()
+```
 
 **Publishing:**
 1. Bump version in `package.json`
 2. Update `repository.url`, `publish.owner/repo`
 3. Run `pnpm run publish`
-4. Publish draft GitHub release
+4. Publish draft GitHub release with Markdown release notes
+
+**Release Notes Format:**
+See `docs/CHANGELOG.md` for example format. Supports full Markdown (headers, lists, code, bold, links).
 
 ### Debug Mode System
 

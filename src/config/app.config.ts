@@ -53,3 +53,27 @@ export const DEBUG_CONSOLE = {
  * Used in: index.html <title> tag
  */
 export const HTML_TITLE = "Electron Starter Template";
+
+/**
+ * GitHub Repository Configuration
+ * Used for: changelog history, release notes
+ * Should match package.json's build.publish section
+ */
+export const GITHUB_CONFIG = {
+  owner: "yourusername",
+  repo: "your-repo",
+};
+
+/**
+ * Combined App Configuration
+ * Provides a single export for all app settings
+ */
+export const APP_CONFIG = {
+  name: APP_NAME,
+  id: APP_ID,
+  productName: PRODUCT_NAME,
+  mainWindow: MAIN_WINDOW,
+  debugConsole: DEBUG_CONSOLE,
+  htmlTitle: HTML_TITLE,
+  github: GITHUB_CONFIG,
+};
