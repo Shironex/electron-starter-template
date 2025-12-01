@@ -9,7 +9,11 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { Toaster } from "@/components/ui/sonner";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
 import { UpdateDialog } from "@/components/UpdateDialog";
+import { installNetworkInterceptor } from "./helpers/network-interceptor";
 import "./localization/i18n";
+
+// Install network interceptor for debug console
+installNetworkInterceptor();
 
 export default function App() {
   const { i18n } = useTranslation();

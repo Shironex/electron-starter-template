@@ -59,4 +59,40 @@ export const debugLog = {
       window.debugAPI.updater(message, ...args);
     }
   },
+
+  /**
+   * Log performance metrics (render times, load times, etc.)
+   */
+  perf: (message: string, ...args: unknown[]) => {
+    if (window.debugAPI) {
+      window.debugAPI.perf(message, ...args);
+    }
+  },
+
+  /**
+   * Log network/fetch requests
+   */
+  network: (message: string, ...args: unknown[]) => {
+    if (window.debugAPI) {
+      window.debugAPI.network(message, ...args);
+    }
+  },
+
+  /**
+   * Log state changes (stores, contexts, etc.)
+   */
+  state: (message: string, ...args: unknown[]) => {
+    if (window.debugAPI) {
+      window.debugAPI.state(message, ...args);
+    }
+  },
+
+  /**
+   * Log app lifecycle events (focus, blur, visibility, etc.)
+   */
+  lifecycle: (message: string, ...args: unknown[]) => {
+    if (window.debugAPI) {
+      window.debugAPI.lifecycle(message, ...args);
+    }
+  },
 };

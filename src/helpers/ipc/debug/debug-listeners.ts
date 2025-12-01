@@ -1,6 +1,37 @@
 import { BrowserWindow, ipcMain } from "electron";
+import log from "electron-log";
 import { DEBUG_CHANNELS } from "./debug-channels";
-import { debugLog } from "../../debug-mode";
+import { sendToDebugConsole, isDebugEnabled } from "../../debug-mode";
+
+type DebugLogLevel =
+  | "info"
+  | "success"
+  | "warn"
+  | "error"
+  | "debug"
+  | "route"
+  | "ipc"
+  | "updater"
+  | "perf"
+  | "network"
+  | "state"
+  | "lifecycle";
+
+// Emoji prefixes for each level (matching debug-mode.ts)
+const LEVEL_PREFIXES: Record<DebugLogLevel, string> = {
+  info: "ℹ️ ",
+  success: "✅",
+  warn: "⚠️ ",
+  error: "❌",
+  debug: "🔍",
+  route: "🧭 [ROUTE]",
+  ipc: "📡 [IPC]",
+  updater: "🔄 [UPDATER]",
+  perf: "⚡ [PERF]",
+  network: "🌐 [NETWORK]",
+  state: "📊 [STATE]",
+  lifecycle: "🔃 [LIFECYCLE]",
+};
 
 /**
  * Register debug IPC listeners
@@ -10,42 +41,44 @@ export function registerDebugListeners(_mainWindow: BrowserWindow): void {
   ipcMain.on(
     DEBUG_CHANNELS.LOG,
     (
-      _event,
+      event,
       data: {
-        level: "info" | "success" | "warn" | "error" | "debug" | "route" | "ipc" | "updater";
+        level: DebugLogLevel;
         message: string;
         args: unknown[];
       }
     ) => {
-      const { level, message, args } = data;
+      if (!isDebugEnabled()) return;
 
-      // Route to appropriate debug log function (this will also send to debug console)
+      const { level, message, args } = data;
+      // Get window ID from the sender
+      const windowId = BrowserWindow.fromWebContents(event.sender)?.id;
+
+      const prefix = LEVEL_PREFIXES[level];
+      const formattedMessage = `${prefix} [RENDERER] ${message}`;
+
+      // Log to electron-log
       switch (level) {
-        case "info":
-          debugLog.info(`[RENDERER] ${message}`, ...args);
-          break;
-        case "success":
-          debugLog.success(`[RENDERER] ${message}`, ...args);
+        case "error":
+          log.error(formattedMessage, ...args);
           break;
         case "warn":
-          debugLog.warn(`[RENDERER] ${message}`, ...args);
-          break;
-        case "error":
-          debugLog.error(`[RENDERER] ${message}`, ...args);
+          log.warn(formattedMessage, ...args);
           break;
         case "debug":
-          debugLog.debug(`[RENDERER] ${message}`, ...args);
-          break;
-        case "route":
-          debugLog.route(message, ...args);
-          break;
         case "ipc":
-          debugLog.ipc(message, ...args);
+        case "perf":
+        case "network":
+        case "state":
+          log.debug(formattedMessage, ...args);
           break;
-        case "updater":
-          debugLog.updater(message, ...args);
+        default:
+          log.info(formattedMessage, ...args);
           break;
       }
+
+      // Send to debug console with window info
+      sendToDebugConsole(level, message, args, windowId);
     }
   );
 }

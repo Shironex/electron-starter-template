@@ -6,6 +6,7 @@ import { initializeDebugMode, debugLog, createDebugConsole } from "./helpers/deb
 import { applyContentSecurityPolicy, preventExternalNavigation } from "./helpers/security/csp";
 import { validateEnvironment, getDevServerUrl, isDevelopment } from "./helpers/env-validation";
 import { APP_NAME, APP_ID, MAIN_WINDOW } from "./config/app.config";
+import { windowRegistry } from "./helpers/window-registry";
 import path from "path";
 
 // Validate environment variables early
@@ -57,6 +58,9 @@ function createWindow() {
 
   // Register window state management
   windowState.manage(mainWindow);
+
+  // Register window in registry for debug console
+  windowRegistry.register(mainWindow, "Main");
 
   registerListeners(mainWindow);
 

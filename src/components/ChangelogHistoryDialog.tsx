@@ -16,8 +16,13 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { ChevronDown, ChevronRight, History, Loader2, AlertCircle } from "lucide-react";
+import { ChevronDown, ChevronRight, History, Loader2, AlertCircle, RefreshCw } from "lucide-react";
 import { APP_CONFIG } from "@/config/app.config";
+import {
+  fetchReleasesWithCache,
+  getCacheInfo,
+  clearReleasesCache,
+} from "@/helpers/github-cache";
 
 interface GitHubRelease {
   id: number;
@@ -35,6 +40,8 @@ export function ChangelogHistoryDialog() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [expandedReleases, setExpandedReleases] = useState<Set<number>>(new Set());
+  const [fromCache, setFromCache] = useState(false);
+  const [cacheRemainingMs, setCacheRemainingMs] = useState(0);
 
   // Build GitHub API URL from config
   const githubApiUrl = APP_CONFIG.github?.owner && APP_CONFIG.github?.repo
@@ -47,7 +54,24 @@ export function ChangelogHistoryDialog() {
     }
   }, [open]);
 
-  const fetchReleases = async () => {
+  // Update cache remaining time
+  useEffect(() => {
+    if (!fromCache) return;
+
+    const updateCacheTime = () => {
+      const info = getCacheInfo();
+      if (info) {
+        setCacheRemainingMs(info.remainingMs);
+      }
+    };
+
+    updateCacheTime();
+    const interval = setInterval(updateCacheTime, 10000); // Update every 10s
+
+    return () => clearInterval(interval);
+  }, [fromCache]);
+
+  const fetchReleases = async (forceRefresh = false) => {
     if (!githubApiUrl) {
       setError(t("changelogNoConfig"));
       return;
@@ -56,28 +80,41 @@ export function ChangelogHistoryDialog() {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(githubApiUrl, {
-        headers: {
-          Accept: "application/vnd.github.v3+json",
-        },
+      const result = await fetchReleasesWithCache(githubApiUrl, {
+        forceRefresh,
+        ttlMs: 15 * 60 * 1000, // 15 minutes cache
       });
 
-      if (!response.ok) {
-        throw new Error(`GitHub API error: ${response.status}`);
+      setReleases(result.releases);
+      setFromCache(result.fromCache);
+
+      // Update cache remaining time
+      const info = getCacheInfo();
+      if (info) {
+        setCacheRemainingMs(info.remainingMs);
       }
 
-      const data: GitHubRelease[] = await response.json();
-      setReleases(data);
-
       // Auto-expand the first (latest) release
-      if (data.length > 0) {
-        setExpandedReleases(new Set([data[0].id]));
+      if (result.releases.length > 0) {
+        setExpandedReleases(new Set([result.releases[0].id]));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch releases");
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleRefresh = () => {
+    clearReleasesCache();
+    fetchReleases(true);
+  };
+
+  const formatCacheTime = (ms: number) => {
+    const minutes = Math.floor(ms / 60000);
+    const seconds = Math.floor((ms % 60000) / 1000);
+    if (minutes > 0) return `${minutes}m ${seconds}s`;
+    return `${seconds}s`;
   };
 
   const toggleRelease = (id: number) => {
@@ -110,10 +147,29 @@ export function ChangelogHistoryDialog() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <History className="h-5 w-5" />
-            {t("changelogHistoryTitle")}
-          </DialogTitle>
+          <div className="flex items-center justify-between">
+            <DialogTitle className="flex items-center gap-2">
+              <History className="h-5 w-5" />
+              {t("changelogHistoryTitle")}
+            </DialogTitle>
+            <div className="flex items-center gap-2">
+              {fromCache && cacheRemainingMs > 0 && (
+                <span className="text-xs text-muted-foreground">
+                  Cached ({formatCacheTime(cacheRemainingMs)})
+                </span>
+              )}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={handleRefresh}
+                disabled={loading}
+                title="Refresh releases"
+              >
+                <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+              </Button>
+            </div>
+          </div>
           <DialogDescription>{t("changelogHistoryDesc")}</DialogDescription>
         </DialogHeader>
 

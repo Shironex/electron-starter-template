@@ -19,12 +19,22 @@ interface ElectronWindow {
   close: () => Promise<void>;
 }
 
+type DebugLogLevel =
+  | "info"
+  | "success"
+  | "warn"
+  | "error"
+  | "debug"
+  | "route"
+  | "ipc"
+  | "updater"
+  | "perf"
+  | "network"
+  | "state"
+  | "lifecycle";
+
 interface DebugAPI {
-  log: (
-    level: "info" | "success" | "warn" | "error" | "debug" | "route" | "ipc" | "updater",
-    message: string,
-    ...args: unknown[]
-  ) => void;
+  log: (level: DebugLogLevel, message: string, ...args: unknown[]) => void;
   info: (message: string, ...args: unknown[]) => void;
   success: (message: string, ...args: unknown[]) => void;
   warn: (message: string, ...args: unknown[]) => void;
@@ -33,6 +43,10 @@ interface DebugAPI {
   route: (message: string, ...args: unknown[]) => void;
   ipc: (message: string, ...args: unknown[]) => void;
   updater: (message: string, ...args: unknown[]) => void;
+  perf: (message: string, ...args: unknown[]) => void;
+  network: (message: string, ...args: unknown[]) => void;
+  state: (message: string, ...args: unknown[]) => void;
+  lifecycle: (message: string, ...args: unknown[]) => void;
 }
 
 interface UpdaterAPI {

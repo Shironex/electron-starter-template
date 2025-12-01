@@ -28,7 +28,7 @@ export interface IPCSchema {
   // Debug channels
   "debug:log": {
     request: {
-      level: "info" | "success" | "warn" | "error" | "debug" | "route" | "ipc" | "updater";
+      level: DebugLogLevel;
       message: string;
       args: unknown[];
     };
