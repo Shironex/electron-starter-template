@@ -1,3 +1,26 @@
+/**
+ * @deprecated This file is deprecated. Use updaterHandlerGroup from factory instead.
+ *
+ * Migration:
+ * ```typescript
+ * // Old:
+ * import { registerUpdaterListeners } from "./updater/updater-listeners";
+ * registerUpdaterListeners();
+ *
+ * // New:
+ * import { updaterHandlerGroup, ipcFactory } from "../factory";
+ * ipcFactory.registerGroup(updaterHandlerGroup);
+ * ipcFactory.initialize({ mainWindow });
+ *
+ * // Or use the unified registration:
+ * import { registerAllHandlers } from "../factory";
+ * registerAllHandlers({ mainWindow });
+ * ```
+ *
+ * @see {@link ../factory/handlers/updater.handler.ts} for the new handler implementation
+ * @module ipc/updater/updater-listeners
+ */
+
 import { ipcMain, BrowserWindow } from "electron";
 import { autoUpdater } from "electron-updater";
 import { UPDATER_CHANNELS } from "./updater-channels";
@@ -32,6 +55,14 @@ This is a mock update for testing the update UI.
   releaseDate: new Date().toISOString(),
 };
 
+/**
+ * Register updater IPC listeners
+ *
+ * @deprecated Use updaterHandlerGroup with IPCFactory instead.
+ * This function is kept for backward compatibility but will be removed in a future version.
+ *
+ * @see {@link ../factory/handlers/updater.handler.ts} for the new implementation
+ */
 export function registerUpdaterListeners() {
   // Handle start download command
   ipcMain.on(UPDATER_CHANNELS.START_DOWNLOAD, () => {
@@ -88,6 +119,11 @@ export function registerUpdaterListeners() {
 
 /**
  * Send updater event to all renderer windows
+ *
+ * @deprecated Use sendUpdaterEvent from factory/handlers/updater.handler.ts instead.
+ *
+ * @param channel - The channel name to send
+ * @param data - Optional data to send with the event
  */
 export function sendUpdaterEvent(channel: string, data?: unknown) {
   const windows = BrowserWindow.getAllWindows();

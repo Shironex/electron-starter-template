@@ -1,6 +1,6 @@
 import { app, BrowserWindow } from "electron";
 import windowStateKeeper from "electron-window-state";
-import registerListeners from "./helpers/ipc/listeners-register";
+import { registerAllHandlers } from "./helpers/ipc/factory";
 import { initializeAutoUpdater } from "./helpers/updater/auto-updater";
 import { initializeDebugMode, debugLog, createDebugConsole } from "./helpers/debug-mode";
 import { applyContentSecurityPolicy, preventExternalNavigation } from "./helpers/security/csp";
@@ -74,7 +74,8 @@ function createWindow() {
   // Register window in registry for debug console
   windowRegistry.register(mainWindow, "Main");
 
-  registerListeners(mainWindow);
+  // Register all IPC handlers using the new factory pattern
+  registerAllHandlers({ mainWindow });
 
   // Prevent navigation to external URLs (additional layer of protection)
   mainWindow.webContents.on('will-navigate', (event, navigationUrl) => {

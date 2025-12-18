@@ -1,3 +1,26 @@
+/**
+ * @deprecated This file is deprecated. Use UPDATER_CHANNELS from factory instead.
+ *
+ * Migration:
+ * ```typescript
+ * // Old:
+ * import { UPDATER_CHANNELS } from "./updater/updater-channels";
+ *
+ * // New:
+ * import { UPDATER_CHANNELS } from "./factory/handlers/updater.handler";
+ *
+ * // Or via barrel export:
+ * import { UPDATER_CHANNELS } from "../";
+ * ```
+ *
+ * @see {@link ../factory/handlers/updater.handler.ts} for the new channel definitions
+ * @module ipc/updater/updater-channels
+ */
+
+/**
+ * IPC channel constants for auto-updater
+ * @deprecated Use UPDATER_CHANNELS from factory/handlers/updater.handler.ts instead
+ */
 export const UPDATER_CHANNELS = {
   // Main -> Renderer events
   CHECKING_FOR_UPDATE: "updater:checking-for-update",

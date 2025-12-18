@@ -1,3 +1,26 @@
+/**
+ * @deprecated This file is deprecated. Use debugHandlerGroup from factory instead.
+ *
+ * Migration:
+ * ```typescript
+ * // Old:
+ * import { registerDebugListeners } from "./debug/debug-listeners";
+ * registerDebugListeners(mainWindow);
+ *
+ * // New:
+ * import { debugHandlerGroup, ipcFactory } from "../factory";
+ * ipcFactory.registerGroup(debugHandlerGroup);
+ * ipcFactory.initialize({ mainWindow });
+ *
+ * // Or use the unified registration:
+ * import { registerAllHandlers } from "../factory";
+ * registerAllHandlers({ mainWindow });
+ * ```
+ *
+ * @see {@link ../factory/handlers/debug.handler.ts} for the new handler implementation
+ * @module ipc/debug/debug-listeners
+ */
+
 import { BrowserWindow, ipcMain } from "electron";
 import log from "electron-log";
 import { DEBUG_CHANNELS } from "./debug-channels";
@@ -35,6 +58,13 @@ const LEVEL_PREFIXES: Record<DebugLogLevel, string> = {
 
 /**
  * Register debug IPC listeners
+ *
+ * @deprecated Use debugHandlerGroup with IPCFactory instead.
+ * This function is kept for backward compatibility but will be removed in a future version.
+ *
+ * @param _mainWindow - The main BrowserWindow instance (currently unused but kept for API consistency)
+ *
+ * @see {@link ../factory/handlers/debug.handler.ts} for the new implementation
  */
 export function registerDebugListeners(_mainWindow: BrowserWindow): void {
   // Handle renderer debug logs

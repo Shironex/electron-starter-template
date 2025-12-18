@@ -1,3 +1,26 @@
+/**
+ * @deprecated This file is deprecated. Use debugContextConfig from factory instead.
+ *
+ * Migration:
+ * ```typescript
+ * // Old:
+ * import { exposeDebugContext } from "./debug/debug-context";
+ * exposeDebugContext();
+ *
+ * // New:
+ * import { debugContextConfig, contextFactory, createDebugContextAPI } from "../factory";
+ * contextFactory.registerContext(debugContextConfig);
+ * contextFactory.exposeAll();
+ *
+ * // Or use the unified exposure:
+ * import { exposeAllContexts } from "../factory";
+ * exposeAllContexts();
+ * ```
+ *
+ * @see {@link ../factory/handlers/debug.handler.ts} for the new context configuration
+ * @module ipc/debug/debug-context
+ */
+
 import { contextBridge, ipcRenderer } from "electron";
 import { DEBUG_CHANNELS } from "./debug-channels";
 
@@ -17,6 +40,11 @@ type DebugLogLevel =
 
 /**
  * Expose debug logging API to renderer process
+ *
+ * @deprecated Use debugContextConfig with ContextFactory or createDebugContextAPI instead.
+ * This function is kept for backward compatibility but will be removed in a future version.
+ *
+ * @see {@link ../factory/handlers/debug.handler.ts} for the new implementation
  */
 export function exposeDebugContext(): void {
   contextBridge.exposeInMainWorld("debugAPI", {

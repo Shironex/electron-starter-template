@@ -1,3 +1,26 @@
+/**
+ * @deprecated This file is deprecated. Use themeHandlerGroup from factory instead.
+ *
+ * Migration:
+ * ```typescript
+ * // Old:
+ * import { addThemeEventListeners } from "./theme/theme-listeners";
+ * addThemeEventListeners();
+ *
+ * // New:
+ * import { themeHandlerGroup, ipcFactory } from "../factory";
+ * ipcFactory.registerGroup(themeHandlerGroup);
+ * ipcFactory.initialize();
+ *
+ * // Or use the unified registration:
+ * import { registerAllHandlers } from "../factory";
+ * registerAllHandlers({ mainWindow });
+ * ```
+ *
+ * @see {@link ../factory/handlers/theme.handler.ts} for the new handler implementation
+ * @module ipc/theme/theme-listeners
+ */
+
 import { nativeTheme } from "electron";
 import { ipcMain } from "electron";
 import { debugLog } from "../../debug-mode";
@@ -9,6 +32,14 @@ import {
   THEME_MODE_TOGGLE_CHANNEL,
 } from "./theme-channels";
 
+/**
+ * Add theme event listeners to the IPC main process
+ *
+ * @deprecated Use themeHandlerGroup with IPCFactory instead.
+ * This function is kept for backward compatibility but will be removed in a future version.
+ *
+ * @see {@link ../factory/handlers/theme.handler.ts} for the new implementation
+ */
 export function addThemeEventListeners() {
   ipcMain.handle(THEME_MODE_CURRENT_CHANNEL, () => {
     debugLog.ipc(`THEME_CURRENT called - Current theme: ${nativeTheme.themeSource}`);
