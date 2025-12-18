@@ -18,7 +18,7 @@ import { setAppLanguage } from "@/helpers/language_helpers";
 import { setTheme, getCurrentTheme } from "@/helpers/theme_helpers";
 import { useState, useEffect } from "react";
 import type { ThemeMode } from "@/types/theme-mode";
-import packageJson from "../../package.json";
+import { APP_VERSION } from "@/config/app.config";
 
 export default function SettingsModal() {
   const { t, i18n } = useTranslation();
@@ -143,7 +143,7 @@ export default function SettingsModal() {
               <div className="flex items-center justify-between rounded-md border p-2.5 bg-muted/30">
                 <span className="text-sm">{t("currentVersion")}</span>
                 <span className="text-sm font-mono text-muted-foreground">
-                  v{packageJson.version}
+                  v{APP_VERSION}
                 </span>
               </div>
             </div>

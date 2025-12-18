@@ -64,6 +64,10 @@ export function createDebugConsole(): void {
   debugConsoleWindow = new BrowserWindow({
     width: DEBUG_CONSOLE.width,
     height: DEBUG_CONSOLE.height,
+    minWidth: DEBUG_CONSOLE.minWidth,
+    minHeight: DEBUG_CONSOLE.minHeight,
+    maxWidth: DEBUG_CONSOLE.maxWidth,
+    maxHeight: DEBUG_CONSOLE.maxHeight,
     title: DEBUG_CONSOLE.title,
     backgroundColor: DEBUG_CONSOLE.backgroundColor,
     webPreferences: {

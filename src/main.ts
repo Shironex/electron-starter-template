@@ -5,12 +5,20 @@ import { initializeAutoUpdater } from "./helpers/updater/auto-updater";
 import { initializeDebugMode, debugLog, createDebugConsole } from "./helpers/debug-mode";
 import { applyContentSecurityPolicy, preventExternalNavigation } from "./helpers/security/csp";
 import { validateEnvironment, getDevServerUrl, isDevelopment } from "./helpers/env-validation";
-import { APP_NAME, APP_ID, MAIN_WINDOW } from "./config/app.config";
+import { APP_NAME, APP_ID, MAIN_WINDOW, validateAppConfig } from "./config/app.config";
 import { windowRegistry } from "./helpers/window-registry";
 import path from "path";
 
 // Validate environment variables early
 validateEnvironment();
+
+// Validate app configuration at startup
+try {
+  validateAppConfig();
+} catch (error) {
+  console.error("Invalid app configuration:", error);
+  process.exit(1);
+}
 
 const inDevelopment = isDevelopment();
 
@@ -42,6 +50,10 @@ function createWindow() {
     y: windowState.y,
     width: windowState.width,
     height: windowState.height,
+    minWidth: MAIN_WINDOW.minWidth,
+    minHeight: MAIN_WINDOW.minHeight,
+    maxWidth: MAIN_WINDOW.maxWidth,
+    maxHeight: MAIN_WINDOW.maxHeight,
     title: MAIN_WINDOW.title,
     webPreferences: {
       devTools: inDevelopment || debugMode,

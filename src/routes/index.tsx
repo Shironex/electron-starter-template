@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2 } from "lucide-react";
+import { APP_VERSION } from "@/config/app.config";
 
 function WelcomePage() {
   const { t } = useTranslation();
@@ -62,7 +63,7 @@ function WelcomePage() {
           <h1 className="text-5xl font-bold mb-4">{t("welcomeTitle")}</h1>
           <p className="text-xl text-muted-foreground mb-6">{t("welcomeSubtitle")}</p>
           <Badge variant="outline" className="text-sm">
-            v{import.meta.env.VITE_APP_VERSION || "0.1.0"}
+            v{APP_VERSION}
           </Badge>
         </div>
 

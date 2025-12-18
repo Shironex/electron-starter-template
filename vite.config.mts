@@ -7,6 +7,9 @@ import electron from "vite-plugin-electron/simple";
 import { fileURLToPath } from "url";
 import fs from "fs";
 
+// Read package.json for version info (used for Vite define)
+const packageJson = JSON.parse(fs.readFileSync("./package.json", "utf-8"));
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Custom plugin to copy debug console HTML
@@ -93,5 +96,10 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+  },
+  // Define global constants available in renderer process
+  define: {
+    "import.meta.env.VITE_APP_VERSION": JSON.stringify(packageJson.version),
+    "import.meta.env.VITE_APP_NAME": JSON.stringify(packageJson.productName || packageJson.name),
   },
 });
