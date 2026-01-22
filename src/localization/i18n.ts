@@ -8,9 +8,11 @@ i18n.use(initReactI18next).init({
     pl: {
       translation: {
         appName: APP_NAME,
-        // Navbar
+        // Navbar / Sidebar
         navHome: "Strona główna",
         settings: "Ustawienia",
+        sidebarCollapse: "Zwiń panel",
+        sidebarExpand: "Rozwiń panel",
         // Settings Modal
         settingsTitle: "Ustawienia aplikacji",
         settingsDescription: "Dostosuj język, motyw i inne preferencje",
@@ -77,9 +79,11 @@ i18n.use(initReactI18next).init({
     en: {
       translation: {
         appName: APP_NAME,
-        // Navbar
+        // Navbar / Sidebar
         navHome: "Home",
         settings: "Settings",
+        sidebarCollapse: "Collapse sidebar",
+        sidebarExpand: "Expand sidebar",
         // Settings Modal
         settingsTitle: "Application Settings",
         settingsDescription: "Customize language, theme and other preferences",

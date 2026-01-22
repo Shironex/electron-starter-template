@@ -33,7 +33,13 @@ interface GitHubRelease {
   html_url: string;
 }
 
-export function ChangelogHistoryDialog() {
+interface ChangelogHistoryDialogProps {
+  iconOnly?: boolean;
+}
+
+export function ChangelogHistoryDialog({
+  iconOnly = false,
+}: ChangelogHistoryDialogProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [releases, setReleases] = useState<GitHubRelease[]>([]);
@@ -140,9 +146,14 @@ export function ChangelogHistoryDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-2">
+        <Button
+          variant="ghost"
+          size={iconOnly ? "icon" : "sm"}
+          className={iconOnly ? "" : "gap-2"}
+          title={t("changelogHistory")}
+        >
           <History className="h-4 w-4" />
-          {t("changelogHistory")}
+          {!iconOnly && t("changelogHistory")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
